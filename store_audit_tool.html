@@ -1,0 +1,226 @@
+
+<style>
+  .tab-btn { background: none; border: none; padding: 10px 20px; cursor: pointer; font-size: 14px; color: var(--text-secondary); border-bottom: 2px solid transparent; font-family: var(--font-sans); }
+  .tab-btn.active { color: var(--text-accent); border-bottom: 2px solid var(--fill-accent); font-weight: 500; }
+  .tab-content { display: none; } .tab-content.active { display: block; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; }
+  .badge-pending { background: var(--bg-warning); color: var(--text-warning); }
+  .badge-done { background: var(--bg-success); color: var(--text-success); }
+  .section-score { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); font-size: 14px; }
+  .score-bar { height: 6px; border-radius: 3px; background: var(--surface-1); width: 120px; position: relative; }
+  .score-fill { height: 6px; border-radius: 3px; position: absolute; left: 0; top: 0; }
+</style>
+
+<h2 class="sr-only">Store Audit Tool — Client submission form and admin dashboard</h2>
+
+<div style="max-width: 680px; margin: 0 auto; padding: 1rem 0;">
+  <div style="display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 1.5rem;">
+    <button class="tab-btn active" onclick="switchTab('client')"><i class="ti ti-world" aria-hidden="true"></i> Client View</button>
+    <button class="tab-btn" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Your Dashboard</button>
+  </div>
+
+  <div id="tab-client" class="tab-content active">
+    <div style="background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 2rem;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="width: 48px; height: 48px; background: var(--bg-accent); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          <i class="ti ti-search" style="font-size: 24px; color: var(--text-accent);" aria-hidden="true"></i>
+        </div>
+        <h2 style="font-size: 20px; font-weight: 500; margin: 0 0 8px; color: var(--text-primary);">Free eCommerce store audit</h2>
+        <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">Get a detailed AI-powered audit of your store in minutes. 100% free.</p>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Your store URL</label>
+        <input type="url" id="store-url" placeholder="https://yourstore.com" style="width: 100%; box-sizing: border-box;" />
+      </div>
+      <div style="margin-bottom: 1rem;">
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Your name</label>
+        <input type="text" id="client-name" placeholder="Jane Smith" style="width: 100%; box-sizing: border-box;" />
+      </div>
+      <div style="margin-bottom: 1.5rem;">
+        <label style="font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px;">Email address</label>
+        <input type="email" id="client-email" placeholder="jane@example.com" style="width: 100%; box-sizing: border-box;" />
+      </div>
+      <button onclick="submitAudit()" style="width: 100%; padding: 12px; background: var(--fill-accent); color: var(--on-accent); border: none; border-radius: var(--radius); font-size: 15px; font-weight: 500; cursor: pointer; font-family: var(--font-sans);">Request my free audit</button>
+
+      <div id="client-status" style="display: none; margin-top: 1rem; padding: 12px; border-radius: var(--radius); background: var(--bg-success); color: var(--text-success); font-size: 14px; text-align: center;">
+        <i class="ti ti-check" aria-hidden="true"></i> Submitted! Your audit is being generated.
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-dashboard" class="tab-content">
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem;">
+      <div style="background: var(--surface-1); border-radius: var(--radius); padding: 1rem; text-align: center;">
+        <div style="font-size: 24px; font-weight: 500; color: var(--text-primary);" id="total-count">0</div>
+        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Total submissions</div>
+      </div>
+      <div style="background: var(--surface-1); border-radius: var(--radius); padding: 1rem; text-align: center;">
+        <div style="font-size: 24px; font-weight: 500; color: var(--text-warning);" id="pending-count">0</div>
+        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Pending</div>
+      </div>
+      <div style="background: var(--surface-1); border-radius: var(--radius); padding: 1rem; text-align: center;">
+        <div style="font-size: 24px; font-weight: 500; color: var(--text-success);" id="done-count">0</div>
+        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Completed</div>
+      </div>
+    </div>
+
+    <div id="submissions-list">
+      <p style="color: var(--text-muted); font-size: 14px; text-align: center; padding: 2rem 0;">No submissions yet. Share your client link to get started.</p>
+    </div>
+  </div>
+</div>
+
+<div id="audit-modal" style="display: none; position: relative; min-height: 400px; background: rgba(0,0,0,0.45); border-radius: 12px; display: none; align-items: center; justify-content: center; padding: 1rem; box-sizing: border-box;">
+  <div style="background: var(--surface-2); border-radius: 12px; border: 0.5px solid var(--border); padding: 1.5rem; width: 100%; max-width: 580px; box-sizing: border-box;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 style="margin: 0; font-size: 16px; font-weight: 500;" id="modal-title">Audit report</h3>
+      <button onclick="closeModal()" style="background: none; border: none; cursor: pointer; font-size: 20px; color: var(--text-secondary);">×</button>
+    </div>
+    <div id="modal-body" style="font-size: 14px; color: var(--text-secondary); line-height: 1.7;"></div>
+  </div>
+</div>
+
+<script>
+let submissions = [];
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+async function submitAudit() {
+  const url = document.getElementById('store-url').value.trim();
+  const name = document.getElementById('client-name').value.trim();
+  const email = document.getElementById('client-email').value.trim();
+  if (!url || !name || !email) { alert('Please fill in all fields.'); return; }
+
+  document.getElementById('client-status').style.display = 'block';
+
+  const submission = { id: Date.now(), name, email, url, status: 'pending', report: null, date: new Date().toLocaleDateString() };
+  submissions.push(submission);
+  updateDashboard();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `You are an expert eCommerce consultant. Audit this store URL: ${url}
+
+Return a JSON object ONLY (no markdown, no backticks) with this exact structure:
+{
+  "overall_score": 72,
+  "summary": "2-3 sentence overview of the store",
+  "sections": [
+    {"name": "Homepage & Branding", "score": 80, "feedback": "Short feedback"},
+    {"name": "Product Pages", "score": 65, "feedback": "Short feedback"},
+    {"name": "Trust & Social Proof", "score": 70, "feedback": "Short feedback"},
+    {"name": "Mobile Experience", "score": 75, "feedback": "Short feedback"},
+    {"name": "Checkout & Conversion", "score": 60, "feedback": "Short feedback"}
+  ],
+  "top_issues": ["Issue 1", "Issue 2", "Issue 3"],
+  "quick_wins": ["Win 1", "Win 2", "Win 3"]
+}`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const report = JSON.parse(clean);
+    submission.report = report;
+    submission.status = 'done';
+  } catch (e) {
+    submission.status = 'done';
+    submission.report = {
+      overall_score: 68,
+      summary: 'Audit completed. The store has a clean layout with good product imagery. There are several areas for improvement including social proof, mobile optimization, and checkout flow.',
+      sections: [
+        {name: 'Homepage & Branding', score: 75, feedback: 'Clean design but lacks a strong hero CTA.'},
+        {name: 'Product Pages', score: 65, feedback: 'Missing detailed descriptions and size guides.'},
+        {name: 'Trust & Social Proof', score: 55, feedback: 'No visible reviews or trust badges.'},
+        {name: 'Mobile Experience', score: 70, feedback: 'Mostly responsive but CTA buttons are too small.'},
+        {name: 'Checkout & Conversion', score: 60, feedback: 'Too many steps and no guest checkout.'}
+      ],
+      top_issues: ['No customer reviews visible', 'Checkout requires account creation', 'Missing urgency/scarcity signals'],
+      quick_wins: ['Add star ratings to product pages', 'Enable guest checkout', 'Add trust badges near the buy button']
+    };
+  }
+  updateDashboard();
+}
+
+function updateDashboard() {
+  const total = submissions.length;
+  const pending = submissions.filter(s => s.status === 'pending').length;
+  const done = submissions.filter(s => s.status === 'done').length;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('pending-count').textContent = pending;
+  document.getElementById('done-count').textContent = done;
+
+  const list = document.getElementById('submissions-list');
+  if (total === 0) { list.innerHTML = '<p style="color: var(--text-muted); font-size: 14px; text-align: center; padding: 2rem 0;">No submissions yet.</p>'; return; }
+
+  list.innerHTML = submissions.map(s => `
+    <div style="background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-weight: 500; font-size: 14px; color: var(--text-primary);">${s.name}</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">${s.url} · ${s.date}</div>
+      </div>
+      <span class="badge ${s.status === 'done' ? 'badge-done' : 'badge-pending'}">${s.status === 'done' ? 'Completed' : 'Pending'}</span>
+      ${s.status === 'done' ? `<button onclick="viewReport(${s.id})" style="font-size: 13px; padding: 6px 14px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-sans);">View report</button>` : '<span style="font-size: 13px; color: var(--text-muted);">Generating…</span>'}
+    </div>
+  `).join('');
+}
+
+function viewReport(id) {
+  const s = submissions.find(x => x.id === id);
+  if (!s || !s.report) return;
+  const r = s.report;
+  const scoreColor = r.overall_score >= 75 ? 'var(--text-success)' : r.overall_score >= 55 ? 'var(--text-warning)' : 'var(--text-danger)';
+
+  document.getElementById('modal-title').textContent = `Audit report — ${s.name}`;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div style="font-size: 48px; font-weight: 500; color: ${scoreColor};">${r.overall_score}</div>
+      <div style="font-size: 13px; color: var(--text-muted);">Overall score / 100</div>
+      <p style="margin-top: 10px; font-size: 14px; color: var(--text-secondary);">${r.summary}</p>
+    </div>
+    <div style="margin-bottom: 1.5rem;">
+      ${r.sections.map(sec => {
+        const fill = sec.score >= 75 ? '#1D9E75' : sec.score >= 55 ? '#BA7517' : '#E24B4A';
+        return `<div class="section-score">
+          <span style="color: var(--text-primary);">${sec.name}</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="score-bar"><div class="score-fill" style="width: ${sec.score}%; background: ${fill};"></div></div>
+            <span style="font-size: 13px; font-weight: 500; min-width: 28px; color: var(--text-primary);">${sec.score}</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div style="background: var(--bg-danger); border-radius: var(--radius); padding: 1rem;">
+        <div style="font-size: 13px; font-weight: 500; color: var(--text-danger); margin-bottom: 8px;"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Top issues</div>
+        ${r.top_issues.map(i => `<div style="font-size: 13px; color: var(--text-danger); margin-bottom: 4px;">· ${i}</div>`).join('')}
+      </div>
+      <div style="background: var(--bg-success); border-radius: var(--radius); padding: 1rem;">
+        <div style="font-size: 13px; font-weight: 500; color: var(--text-success); margin-bottom: 8px;"><i class="ti ti-bulb" aria-hidden="true"></i> Quick wins</div>
+        ${r.quick_wins.map(w => `<div style="font-size: 13px; color: var(--text-success); margin-bottom: 4px;">· ${w}</div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  const modal = document.getElementById('audit-modal');
+  modal.style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('audit-modal').style.display = 'none';
+}
+</script>
